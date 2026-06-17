@@ -1,0 +1,782 @@
+{% extends "base.html" %}
+
+{% block title %}Post Results - Facebook Post Manager{% endblock %}
+
+{% block head %}
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  
+  .result-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    position: relative;
+    overflow-x: hidden;
+  }
+  
+  .result-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.05"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.05"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.05"/><circle cx="10" cy="60" r="0.5" fill="white" opacity="0.05"/><circle cx="90" cy="40" r="0.5" fill="white" opacity="0.05"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    pointer-events: none;
+  }
+  
+  .navigation-bar {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 20px 25px;
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid rgba(255,255,255,0.3);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    position: relative;
+    z-index: 10;
+  }
+  
+  .nav-title {
+    color: white;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 0;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  .nav-buttons {
+    display: flex;
+    gap: 15px;
+  }
+  
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.2);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid rgba(255,255,255,0.3);
+    backdrop-filter: blur(10px);
+  }
+  
+  .nav-btn:hover {
+    background: rgba(255,255,255,0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    color: white;
+    text-decoration: none;
+  }
+  
+  .result-card {
+    background: white;
+    border-radius: 25px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+    overflow: hidden;
+    margin-bottom: 30px;
+    position: relative;
+    z-index: 10;
+    animation: slideUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .result-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 50px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .result-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/><circle cx="10" cy="60" r="0.5" fill="white" opacity="0.1"/><circle cx="90" cy="40" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+  }
+  
+  .result-header h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    margin: 0 0 15px 0;
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  }
+  
+  .result-header .subtitle {
+    font-size: 1.2rem;
+    opacity: 0.95;
+    margin: 0;
+    position: relative;
+    z-index: 1;
+    font-weight: 500;
+  }
+  
+  .success-stats {
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    margin: 40px 0;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .stat-item {
+    text-align: center;
+    padding: 25px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255,255,255,0.3);
+    transition: all 0.3s ease;
+    animation: fadeInUp 0.6s ease forwards;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  
+  .stat-item:nth-child(1) { animation-delay: 0.1s; }
+  .stat-item:nth-child(2) { animation-delay: 0.2s; }
+  .stat-item:nth-child(3) { animation-delay: 0.3s; }
+  
+  @keyframes fadeInUp {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .stat-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+  }
+  
+  .stat-number {
+    font-size: 3rem;
+    font-weight: 800;
+    display: block;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  .stat-label {
+    font-size: 1rem;
+    opacity: 0.9;
+    font-weight: 600;
+  }
+  
+  .progress-section {
+    padding: 40px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 1px solid #e9ecef;
+    position: relative;
+  }
+  
+  .progress-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+    animation: shimmer 3s infinite;
+  }
+  
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  
+  .progress-bar {
+    width: 100%;
+    height: 16px;
+    background: #e9ecef;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 25px 0;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    position: relative;
+    z-index: 1;
+  }
+  
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #28a745, #20c997, #28a745);
+    border-radius: 8px;
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    background-size: 200% 100%;
+    animation: gradientShift 3s ease infinite;
+  }
+  
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: shimmer 2s infinite;
+  }
+  
+  .progress-text {
+    text-align: center;
+    margin: 0;
+    color: #495057;
+    font-weight: 600;
+    font-size: 1.1rem;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .results-table {
+    padding: 40px;
+  }
+  
+  .table-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 2fr 1fr 1fr 1fr;
+    gap: 25px;
+    padding: 25px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 20px;
+    margin-bottom: 25px;
+    font-weight: 700;
+    color: #495057;
+    border: 1px solid #e9ecef;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  }
+  
+  .table-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 2fr 1fr 1fr 1fr;
+    gap: 25px;
+    padding: 25px;
+    background: white;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #e9ecef;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    opacity: 0;
+    transform: translateY(30px);
+    animation: slideInRow 0.6s ease forwards;
+  }
+  
+  @keyframes slideInRow {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .table-row:nth-child(1) { animation-delay: 0.1s; }
+  .table-row:nth-child(2) { animation-delay: 0.2s; }
+  .table-row:nth-child(3) { animation-delay: 0.3s; }
+  .table-row:nth-child(4) { animation-delay: 0.4s; }
+  .table-row:nth-child(5) { animation-delay: 0.5s; }
+  
+  .table-row:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+  }
+  
+  .page-name {
+    font-weight: 700;
+    color: #495057;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.05rem;
+  }
+  
+  .page-name::before {
+    content: '📄';
+    font-size: 1.3rem;
+  }
+  
+  .status-badge {
+    padding: 10px 18px;
+    border-radius: 25px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: center;
+    display: inline-block;
+    min-width: 110px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+  }
+  
+  .status-posted {
+    background: linear-gradient(135deg, #d4edda, #c3e6cb);
+    color: #155724;
+    border: 1px solid #c3e6cb;
+  }
+  
+  .status-failed {
+    background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+  }
+  
+  .message-preview {
+    color: #6c757d;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .message-preview::before {
+    content: '💬';
+    font-size: 1.2rem;
+  }
+  
+  .error-message {
+    color: #dc3545;
+    font-size: 0.9rem;
+    background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+    padding: 10px 15px;
+    border-radius: 12px;
+    border-left: 4px solid #dc3545;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 8px rgba(220, 53, 69, 0.1);
+  }
+  
+  .error-message::before {
+    content: '⚠️';
+    font-size: 1.1rem;
+  }
+  
+  .action-section {
+    padding: 40px;
+    text-align: center;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-top: 1px solid #e9ecef;
+  }
+  
+  .post-more-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 18px 35px;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1.2rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    border: none;
+    cursor: pointer;
+  }
+  
+  .post-more-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(102, 126, 234, 0.6);
+    color: white;
+    text-decoration: none;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 80px 40px;
+    color: #6c757d;
+    position: relative;
+  }
+  
+  .empty-state::before {
+    content: '📭';
+    font-size: 5rem;
+    display: block;
+    margin-bottom: 25px;
+    animation: bounce 2s infinite;
+  }
+  
+  @keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    60% { transform: translateY(-5px); }
+  }
+  
+  .empty-state h3 {
+    margin: 0 0 15px 0;
+    color: #495057;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  
+  .empty-state p {
+    margin: 0;
+    font-size: 1.2rem;
+    opacity: 0.8;
+  }
+  
+  @media (max-width: 768px) {
+    .result-header h1 {
+      font-size: 2.2rem;
+    }
+    
+    .success-stats {
+      flex-direction: column;
+      gap: 20px;
+    }
+    
+    .stat-item {
+      padding: 20px;
+    }
+    
+    .table-header,
+    .table-row {
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+    
+    .table-header {
+      display: none;
+    }
+    
+    .table-row {
+      padding: 20px;
+    }
+    
+    .navigation-bar {
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .nav-buttons {
+      width: 100%;
+      justify-content: center;
+    }
+    
+    .result-container {
+      padding: 15px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="result-container">
+  <!-- Navigation Bar -->
+  <div class="navigation-bar">
+    <h2 class="nav-title">📊 Post Results</h2>
+    <div class="nav-buttons">
+      <a href="{{ url_for('main.post_to_pages_route') }}" class="nav-btn">
+        🏠 Home
+      </a>
+    </div>
+  </div>
+
+  <div class="result-card">
+    <div class="result-header">
+      <h1>🎉 Posting Results</h1>
+      <p class="subtitle">Your content has been successfully posted to Facebook</p>
+    
+    {% if posts %}
+      {% set successful_posts = posts|selectattr('status', 'equalto', 'posted')|list|length %}
+      {% set failed_posts = posts|selectattr('status', 'equalto', 'failed')|list|length %}
+      {% set total_posts = posts|length %}
+        {% set progress_percentage = (successful_posts / total_posts * 100) if total_posts > 0 else 0 %}
+        
+        <div class="success-stats">
+          <div class="stat-item">
+            <span class="stat-number">✅ {{ successful_posts }}</span>
+            <span class="stat-label">Successful</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">❌ {{ failed_posts }}</span>
+            <span class="stat-label">Failed</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">📊 {{ total_posts }}</span>
+            <span class="stat-label">Total</span>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if posts %}
+      <div class="progress-section">
+      <div class="progress-bar">
+          <div class="progress-fill" data-width="{{ progress_percentage }}"></div>
+        </div>
+        <p class="progress-text">
+          {{ "%.0f"|format(progress_percentage) }}% Success Rate
+        </p>
+      </div>
+      
+      <div class="results-table">
+        <div class="table-header">
+          <div>📄 Page Name</div>
+          <div>📊 Status</div>
+          <div>💬 Message</div>
+          <div>🎬 Reel Status</div>
+          <div>� Story Status</div>
+          <div>�💭 Comment</div>
+          <div>❌ Errors</div>
+        </div>
+        
+        {% for post in posts %}
+        <div class="table-row">
+          <div class="page-name">
+            {% if post.page_name %}
+              {{ post.page_name }}
+            {% else %}
+              {{ page_info.get(post.page_id, 'Unknown Page') }}
+            {% endif %}
+          </div>
+
+          <div>
+            {% if post.status == 'posted' %}
+              <span class="status-badge status-posted">✅ Posted</span>
+            {% elif post.status == 'failed' %}
+              <span class="status-badge status-failed">❌ Failed</span>
+            {% else %}
+              <span class="status-badge">{{ post.status }}</span>
+            {% endif %}
+          </div>
+          
+          <div class="message-preview">
+            {% if post.text and post.text != 'Processing...' %}
+              {{ post.text[:60] }}{% if post.text|length > 60 %}...{% endif %}
+            {% else %}
+              <em>No message</em>
+            {% endif %}
+          </div>
+          
+          <div>
+            {% if post.media_type == 'video' %}
+              <div id="reel-status-{{ post.page_id }}" style="font-size: 0.9rem;">
+                <span style="color: #6c757d; font-style: italic;">🎬 Checking Reel...</span>
+              </div>
+            {% else %}
+              <span style="color: #6c757d; font-style: italic;">N/A (Image)</span>
+            {% endif %}
+          </div>
+
+          <div>
+            {% if post.media_type == 'video' %}
+              <div id="story-status-{{ post.page_id }}" style="font-size: 0.9rem;">
+                <span style="color: #6c757d; font-style: italic;">📖 Checking Story...</span>
+              </div>
+            {% else %}
+              <span style="color: #6c757d; font-style: italic;">N/A (Image)</span>
+            {% endif %}
+          </div>
+
+          <div>
+            {% if post.comment_text %}
+              <div style="font-size: 0.9rem; color: #6c757d;">
+                {% if post.comment_status == 'posted' %}
+                  <span style="color: #28a745;">✅ Comment Added:</span><br>
+                  <span style="font-style: italic;">{{ post.comment_text[:40] }}{% if post.comment_text|length > 40 %}...{% endif %}</span>
+                {% elif post.comment_status == 'failed' %}
+                  <span style="color: #dc3545;">❌ Comment Failed:</span><br>
+                  <span style="font-style: italic;">{{ post.comment_text[:40] }}{% if post.comment_text|length > 40 %}...{% endif %}</span>
+                  {% if post.comment_error %}
+                    <br><small style="color: #dc3545;">{{ post.comment_error[:30] }}{% if post.comment_error|length > 30 %}...{% endif %}</small>
+                  {% endif %}
+                {% else %}
+                  <span style="color: #6c757d;">⏳ Comment Pending:</span><br>
+                  <span style="font-style: italic;">{{ post.comment_text[:40] }}{% if post.comment_text|length > 40 %}...{% endif %}</span>
+                {% endif %}
+              </div>
+            {% else %}
+              <span style="color: #6c757d; font-style: italic;">No comment</span>
+            {% endif %}
+          </div>
+
+          <div>
+            {% if post.error_message %}
+              <div class="error-message">
+                {{ post.error_message[:50] }}{% if post.error_message|length > 50 %}...{% endif %}
+              </div>
+            {% else %}
+              -
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <h3>No Posts Found</h3>
+        <p>No posts were found for this batch. Please try posting again.</p>
+      </div>
+      {% endif %}
+
+    <div class="action-section">
+      <a href="{{ url_for('main.post_to_pages_route') }}" class="post-more-btn">
+      📝 Post More Content
+    </a>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Set progress bar width with smooth animation
+  const progressFill = document.querySelector('.progress-fill');
+  if (progressFill) {
+    const width = progressFill.getAttribute('data-width');
+    if (width) {
+      setTimeout(() => {
+        progressFill.style.width = width + '%';
+      }, 500);
+    }
+  }
+  
+  // Add keyboard navigation
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      // Go back to home page when Escape is pressed
+      window.location.href = "{{ url_for('main.post_to_pages_route') }}";
+    }
+  });
+  
+  // Add hover effects to status badges
+  const statusBadges = document.querySelectorAll('.status-badge');
+  statusBadges.forEach(badge => {
+    badge.addEventListener('mouseenter', function() {
+      this.style.transform = 'scale(1.05)';
+    });
+    
+    badge.addEventListener('mouseleave', function() {
+      this.style.transform = 'scale(1)';
+    });
+  });
+  
+
+  // Real-time Reel and Story status updates
+  function updateReelAndStoryStatus() {
+    // Get batch ID from URL
+    const urlPath = window.location.pathname;
+    const batchMatch = urlPath.match(/\/result\/(\d+)/);
+    if (!batchMatch) return;
+    const batchId = batchMatch[1];
+
+    // Reel status
+    fetch('/reel_status/' + batchId)
+      .then(response => response.json())
+      .then(data => {
+        if (data.success && data.reel_statuses) {
+          Object.keys(data.reel_statuses).forEach(pageId => {
+            const reelStatus = data.reel_statuses[pageId];
+            const statusElement = document.getElementById('reel-status-' + pageId);
+            if (statusElement) {
+              let statusHtml = '';
+              if (reelStatus.status === 'posted') {
+                statusHtml = '<span style="color: #e91e63; font-weight: 600;">✅ ' + reelStatus.message + '</span>';
+                if (reelStatus.reel_id) {
+                  statusHtml += '<br><small style="color: #6c757d;">ID: ' + reelStatus.reel_id.substring(0, 15) + '...</small>';
+                }
+              } else if (reelStatus.status === 'failed') {
+                statusHtml = '<span style="color: #dc3545; font-weight: 600;">' + reelStatus.message + '</span>';
+                if (reelStatus.error) {
+                  statusHtml += '<br><small style="color: #dc3545;">' + reelStatus.error + '</small>';
+                }
+              } else if (reelStatus.status === 'uploading') {
+                statusHtml = '<span style="color: #ffc107; font-weight: 600;">⏳ ' + reelStatus.message + '</span>';
+              } else if (reelStatus.status === 'skipped') {
+                statusHtml = '<span style="color: #6c757d; font-style: italic;">' + reelStatus.message + '</span>';
+              }
+              statusElement.innerHTML = statusHtml;
+            }
+          });
+        }
+      })
+      .catch(error => {
+        console.log('Reel status update error:', error);
+      });
+
+    // Story status
+    fetch('/story_status/' + batchId)
+      .then(response => response.json())
+      .then(data => {
+        if (data.success && data.story_statuses) {
+          Object.keys(data.story_statuses).forEach(pageId => {
+            const storyStatus = data.story_statuses[pageId];
+            const statusElement = document.getElementById('story-status-' + pageId);
+            if (statusElement) {
+              let statusHtml = '';
+              if (storyStatus.status === 'posted') {
+                statusHtml = '<span style="color: #28a745; font-weight: 600;">✅ ' + storyStatus.message + '</span>';
+                if (storyStatus.story_id) {
+                  statusHtml += '<br><small style="color: #6c757d;">ID: ' + storyStatus.story_id.substring(0, 15) + '...</small>';
+                }
+              } else if (storyStatus.status === 'failed') {
+                statusHtml = '<span style="color: #dc3545; font-weight: 600;">' + storyStatus.message + '</span>';
+                if (storyStatus.error) {
+                  statusHtml += '<br><small style="color: #dc3545;">' + storyStatus.error + '</small>';
+                }
+              } else if (storyStatus.status === 'uploading') {
+                statusHtml = '<span style="color: #ffc107; font-weight: 600;">⏳ ' + storyStatus.message + '</span>';
+              } else if (storyStatus.status === 'skipped') {
+                statusHtml = '<span style="color: #6c757d; font-style: italic;">' + storyStatus.message + '</span>';
+              }
+              statusElement.innerHTML = statusHtml;
+            }
+          });
+        }
+      })
+      .catch(error => {
+        console.log('Story status update error:', error);
+      });
+  }
+
+  // Update status every 3 seconds for the first 2 minutes
+  const statusInterval = setInterval(updateReelAndStoryStatus, 3000);
+  setTimeout(function() {
+    clearInterval(statusInterval);
+    // Final update after 2 minutes
+    updateReelAndStoryStatus();
+  }, 120000);
+
+  // Initial update
+  updateReelAndStoryStatus();
+
+});
+</script>
+{% endblock %}

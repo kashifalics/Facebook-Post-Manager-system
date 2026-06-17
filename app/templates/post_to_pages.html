@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <h1>Facebook Post Manager</h1>
+    
+    <form action="{{ url_for('main.post_to_pages_route') }}" method="POST" enctype="multipart/form-data" class="post-form">
+        
+        <!-- Post Content Section -->
+        <div class="form-section">
+            <h2>Post Content</h2>
+            
+            <div class="form-group">
+                <label for="default_message">Message:</label>
+                <textarea id="default_message" name="default_message" placeholder="Write your post message here..." required>{{ request.form.get('default_message', '') }}</textarea>
+                <small>Use {Address} in your message to insert each page's address automatically</small>
+            </div>
+
+            <div class="form-group">
+                <label for="default_media">Media File:</label>
+                <input type="file" id="default_media" name="default_media" accept="image/*,video/*" required>
+                <small>
+                    <strong>Supported Formats:</strong><br>
+                    📸 <strong>Images:</strong> JPG, JPEG, PNG (max 8MB) - <em>Auto-compression available</em><br>
+                    🎥 <strong>Videos:</strong> MP4, MOV (max 4GB, recommended under 1GB) - <em>Auto-optimization available</em><br>
+                    <br>
+                    <strong>📏 Facebook Limits:</strong><br>
+                    • <strong>Stories:</strong> Videos up to 4GB, Images up to 8MB<br>
+                    • <strong>Reels:</strong> Videos up to 4GB (best under 1GB)<br>
+                    • <strong>Posts:</strong> Videos up to 4GB, Images up to 8MB<br>
+                    <br>
+                    <em>💡 <strong>Tip:</strong> Files will be automatically compressed if they exceed Facebook's limits. For best performance, keep videos under 1GB and images under 4MB.</em>
+                </small>
+            </div>
+        </div>
+
+        <!-- Pages Selection -->
+        <div class="form-section">
+            <h2>Select Pages</h2>
+            <table class="pages-table">
+                <thead>
+                    <tr>
+                        <th><input type="checkbox" id="select-all-header" class="page-checkbox"> Select All</th>
+                        <th>Page Name</th>
+                        <th>Permanent Address</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for page in pages %}
+                    <tr>
+                        <td>
+                            <input type="checkbox" name="select_{{ page['page_id'] }}" class="page-checkbox" 
+                                   {% if request.form.get('select_' + page['page_id']) %}checked{% endif %}>
+                        </td>
+                        <td>{{ page['page_name'] }}</td>
+                        <td>
+                            <!-- Show saved address if exists -->
+                            {% if page['address'] %}
+                            <div style="background: #f8f9fa; padding: 8px; border-radius: 4px; margin-bottom: 5px; border-left: 3px solid #28a745;">
+                                <strong style="color: #28a745;">📍 Saved Address:</strong><br>
+                                <span style="font-size: 13px; color: #333;">{{ page['address'][:100] }}{% if page['address']|length > 100 %}...{% endif %}</span>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Address container for editing -->
+                            <div id="address_container_{{ page['page_id'] }}" 
+                                 {% if page['address'] %}style="display: block;"{% else %}style="display: none;"{% endif %}>
+                                <textarea name="permanent_address_{{ page['page_id'] }}" 
+                                          id="address_{{ page['page_id'] }}"
+                                          data-page-id="{{ page['page_id'] }}"
+                                          data-page-name="{{ page['page_name'] }}"
+                                          placeholder="Enter permanent address for this page" 
+                                          rows="3">{{ page.get('address', '') }}</textarea>
+                                <small style="color: #666; display: block; margin-top: 5px;">
+                                    📍 This address will replace {Address} in your messages
+                                    {% if page['address'] %}
+                                        <span style="color: #28a745;">✅ Saved permanently</span>
+                                    {% endif %}
+                                    <br><em>💡 Clear the textarea and click elsewhere to remove the address</em>
+                                </small>
+                                <div id="save_status_{{ page['page_id'] }}" style="font-size: 12px; margin-top: 3px; color: #666;"></div>
+                                {% if page['address'] %}
+                                <button type="button" 
+                                        class="clear-address-btn"
+                                        data-page-id="{{ page['page_id'] }}"
+                                        style="font-size: 11px; padding: 3px 8px; background: #dc3545; color: white; border: none; border-radius: 3px; margin-top: 5px;">
+                                    🗑️ Clear Address
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <button type="button" 
+                                    class="toggle-address-btn"
+                                    id="btn_{{ page['page_id'] }}" 
+                                    data-page-id="{{ page['page_id'] }}">
+                                {% if page['address'] %}−{% else %}+{% endif %}
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <button type="submit" id="post-button">Post to Selected Pages</button>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Clear address button event listeners
+    document.querySelectorAll('.clear-address-btn').forEach(function(button) {
+        button.addEventListener('click', function() {
+            const pageId = this.getAttribute('data-page-id');
+            clearAddress(pageId);
+        });
+    });
+
+    // Toggle address button event listeners
+    document.querySelectorAll('.toggle-address-btn').forEach(function(button) {
+        button.addEventListener('click', function() {
+            const pageId = this.getAttribute('data-page-id');
+            toggleAddress(pageId);
+        });
+    });
+
+    // Address textarea blur event listeners
+    document.querySelectorAll('textarea[id^="address_"]').forEach(function(textarea) {
+        textarea.addEventListener('blur', function() {
+            const pageId = this.getAttribute('data-page-id');
+            saveAddress(pageId);
+        });
+    });
+
+    // Select all functionality
+    const selectAllHeader = document.getElementById('select-all-header');
+    const pageCheckboxes = document.querySelectorAll('.page-checkbox:not(#select-all-header)');
+    
+    selectAllHeader.addEventListener('change', function() {
+        pageCheckboxes.forEach(function(checkbox) {
+            checkbox.checked = selectAllHeader.checked;
+        });
+    });
+});
+
+// Auto-save address function
+function saveAddress(pageId) {
+    const textarea = document.getElementById('address_' + pageId);
+    const statusDiv = document.getElementById('save_status_' + pageId);
+    const address = textarea.value.trim();
+    const pageName = textarea.dataset.pageName;
+    
+    // Always show saving status
+    statusDiv.innerHTML = '<span style="color: #ffc107;">💾 Saving...</span>';
+    
+    fetch('/save-address', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            page_id: pageId,
+            address: address,
+            page_name: pageName
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            if (address) {
+                statusDiv.innerHTML = '<span style="color: #28a745;">✅ Saved permanently</span>';
+            } else {
+                statusDiv.innerHTML = '<span style="color: #17a2b8;">🗑️ Address cleared</span>';
+            }
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 3000);
+        } else {
+            statusDiv.innerHTML = '<span style="color: #dc3545;">❌ Save failed</span>';
+        }
+    })
+    .catch(error => {
+        statusDiv.innerHTML = '<span style="color: #dc3545;">❌ Save failed</span>';
+    });
+}
+
+// Toggle permanent address textarea
+function toggleAddress(pageId) {
+    const addressContainer = document.getElementById('address_container_' + pageId);
+    const button = document.getElementById('btn_' + pageId);
+    
+    if (addressContainer.style.display === 'none') {
+        addressContainer.style.display = 'block';
+        button.textContent = '−';
+    } else {
+        addressContainer.style.display = 'none';
+        button.textContent = '+';
+    }
+}
+
+// Clear address function
+function clearAddress(pageId) {
+    const textarea = document.getElementById('address_' + pageId);
+    const statusDiv = document.getElementById('save_status_' + pageId);
+    
+    if (confirm('Are you sure you want to remove this permanent address?')) {
+        textarea.value = '';
+        saveAddress(pageId);
+    }
+}
+</script>
+{% endblock %}

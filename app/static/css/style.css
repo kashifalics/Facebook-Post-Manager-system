@@ -1,0 +1,332 @@
+/* Simple Original CSS Styles */
+body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    background-color: #f5f5f5;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+h1 {
+    color: #1877f2;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+h2 {
+    color: #333;
+    border-bottom: 2px solid #1877f2;
+    padding-bottom: 10px;
+    margin-top: 30px;
+}
+
+.form-section {
+    margin-bottom: 30px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #333;
+}
+
+textarea, input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+textarea {
+    height: 100px;
+    resize: vertical;
+}
+
+small {
+    color: #666;
+    font-size: 12px;
+    display: block;
+    margin-top: 5px;
+}
+
+.pages-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.pages-table th,
+.pages-table td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+.pages-table th {
+    background-color: #f8f9fa;
+    font-weight: bold;
+}
+
+.page-checkbox {
+    margin-right: 10px;
+}
+
+button[type="submit"] {
+    background-color: #1877f2;
+    color: white;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+    display: block;
+    margin: 20px auto 0;
+}
+
+button[type="submit"]:hover {
+    background-color: #166fe5;
+}
+
+button[type="button"] {
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button[type="button"]:hover {
+    background-color: #5a6268;
+}
+
+/* Flash Messages */
+.flashes {
+    list-style-type: none;
+    padding: 0;
+    margin-bottom: 20px;
+}
+
+.flashes li {
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+}
+
+.flashes li.success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.flashes li.error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* Custom address textarea */
+.custom-address textarea {
+    width: 100%;
+    height: 60px;
+    font-size: 12px;
+}
+
+/* Permanent address container */
+div[id^="address_container_"] {
+    margin: 5px 0;
+}
+
+div[id^="address_container_"] textarea {
+    width: 100%;
+    height: 80px;
+    font-size: 12px;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    resize: vertical;
+}
+
+/* Saved address display */
+.saved-address-display {
+    background: #f8f9fa;
+    padding: 8px;
+    border-radius: 4px;
+    margin-bottom: 5px;
+    border-left: 3px solid #28a745;
+    font-size: 13px;
+}
+
+.saved-address-display strong {
+    color: #28a745;
+    font-size: 12px;
+}
+
+.saved-address-text {
+    color: #333;
+    font-size: 13px;
+    line-height: 1.3;
+    margin-top: 3px;
+}
+
+/* Submit Buttons Container */
+.submit-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+/* Regular Post Button */
+#post-button {
+    background: linear-gradient(135deg, #1877f2, #42a5f5);
+    color: white;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(24, 119, 242, 0.3);
+    min-width: 200px;
+}
+
+#post-button:hover {
+    background: linear-gradient(135deg, #166fe5, #1976d2);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(24, 119, 242, 0.4);
+}
+
+/* Reel Button */
+.reel-button {
+    background: linear-gradient(135deg, #e91e63, #ad1457);
+    color: white;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(233, 30, 99, 0.3);
+    min-width: 200px;
+}
+
+.reel-button:hover {
+    background: linear-gradient(135deg, #c2185b, #880e4f);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(233, 30, 99, 0.4);
+}
+
+.reel-button:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Responsive design for buttons */
+@media (max-width: 768px) {
+    .submit-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    #post-button,
+    .reel-button {
+        width: 100%;
+        max-width: 300px;
+    }
+}
+
+/* Reel Option Styling */
+.reel-option {
+    background: linear-gradient(135deg, #fff5f5, #ffe6f0);
+    border: 2px solid #e91e63;
+    border-radius: 15px;
+    padding: 20px;
+    margin: 20px 0;
+    box-shadow: 0 4px 15px rgba(233, 30, 99, 0.1);
+}
+
+.reel-checkbox-container {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    cursor: pointer;
+    position: relative;
+}
+
+.reel-checkbox-container input[type="checkbox"] {
+    display: none;
+}
+
+.reel-checkmark {
+    width: 24px;
+    height: 24px;
+    background: white;
+    border: 3px solid #e91e63;
+    border-radius: 6px;
+    position: relative;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.reel-checkmark::after {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 6px;
+    height: 12px;
+    border: solid white;
+    border-width: 0 3px 3px 0;
+    transform: rotate(45deg);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.reel-checkbox-container input[type="checkbox"]:checked + .reel-checkmark {
+    background: #e91e63;
+    border-color: #e91e63;
+}
+
+.reel-checkbox-container input[type="checkbox"]:checked + .reel-checkmark::after {
+    opacity: 1;
+}
+
+.reel-label {
+    flex: 1;
+    line-height: 1.4;
+}
+
+.reel-label strong {
+    color: #e91e63;
+    font-size: 1.1rem;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.reel-label small {
+    color: #666;
+    font-size: 0.9rem;
+    line-height: 1.3;
+}
